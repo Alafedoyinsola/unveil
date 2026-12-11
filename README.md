@@ -4,6 +4,18 @@
 
 Unveil is escrow for digital work where neither side has to trust the other. The buyer locks USDC on **Arc**. The seller encrypts the finished work and stores it on **Walrus**. The key that opens the file is released by **the same transaction that pays the seller**: not one block earlier, not one block later.
 
+| | |
+|---|---|
+| **Demo video** (1:51, recorded live on Arc testnet) | [video/Unveil-demo-arc.mp4](video/Unveil-demo-arc.mp4) |
+| **Contract on Arc testnet** | [`0x4B774B1b2Bb88d4FcD84E6d3502735d91e961f8F`](https://testnet.arcscan.app/address/0x4B774B1b2Bb88d4FcD84E6d3502735d91e961f8F) |
+| **Morse publication** (Sui testnet) | [`0x4d8bf384…3ff30000`](https://suiscan.xyz/testnet/object/0x4d8bf384d29367f66d667ba3f7f620d24d8adbd70039abb32f1ec61b3ff30000), collection `deliveries` |
+| **Settled demo job** | Job #2: 25 USDC, sealed work at Morse entry `deliveries/5`, released by `unveil()` |
+
+```bash
+git clone https://github.com/Alafedoyinsola/unveil && cd unveil && npm install
+npm test            # 10 contract tests
+```
+
 ## The problem
 
 Every freelance or digital-goods deal has the same standoff: whoever goes first takes the risk. Pay first and the seller can vanish. Deliver first and the buyer can take the file and dispute. Normal escrow only moves the trust to a middleman, who still has to judge whether "the file was delivered".
