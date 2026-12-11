@@ -1,0 +1,29 @@
+{
+  "name": "unveil",
+  "version": "1.0.0",
+  "description": "Sealed-delivery escrow: work sealed on Walrus, USDC settled on Arc, key released in the paying transaction.",
+  "scripts": {
+    "test": "hardhat test",
+    "compile": "hardhat compile",
+    "chain": "hardhat node",
+    "deploy:local": "hardhat run scripts/deploy.js --network localhost",
+    "deploy:arc": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/deploy-arc.ps1",
+    "serve": "node scripts/serve.js",
+    "e2e": "node scripts/e2e.mjs",
+    "morse:setup": "node scripts/morse-setup.mjs"
+  },
+  "license": "MIT",
+  "type": "commonjs",
+  "devDependencies": {
+    "@nomicfoundation/hardhat-toolbox": "^6.1.2",
+    "hardhat": "^2.30.0",
+    "playwright-core": "^1.66.0"
+  },
+  "dependencies": {
+    "@arcadiasystems/morse-sdk": "^0.11.0",
+    "@mysten/seal": "^1.5.2",
+    "@mysten/sui": "^2.38.0",
+    "@mysten/walrus": "^1.2.37",
+    "ethers": "^6.17.0"
+  }
+}

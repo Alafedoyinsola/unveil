@@ -1,0 +1,13 @@
+[
+  ["s00_title", "This is Unveil. The work stays sealed, until the money moves."],
+  ["s01_problem", "Every freelance deal has a standoff. Pay first, and the seller can vanish. Deliver first, and the buyer can walk. Unveil removes it."],
+  ["s02_home", "U S D C is locked on Arc. The work is encrypted, and published to Walrus through Morse. The key is split in two: half sealed to the buyer, half locked on Arc."],
+  ["s03_create", "The buyer signs once to create a private key, stores the brief on Walrus, and locks AMOUNT U S D C in escrow on Arc."],
+  ["s04_deliver", "The seller drops in the final logo, and a watermarked preview. It's encrypted in the browser, then published through Morse: the bytes on Walrus, the record on Sui."],
+  ["s05_proof", "Every commitment is public. The Morse entry, the Walrus blobs, the content hash, and the key lock."],
+  ["s06_accept", "The buyer checks the preview, and accepts. No money moves yet."],
+  ["s07_unveil", "To get paid, the seller reveals their half of the key. One transaction on Arc: payment and key together, or not at all."],
+  ["s08_open", "The buyer combines both halves, decrypts the work, and it matches the hash committed at delivery."],
+  ["s09_stranger", "A stranger can see the public key half, and the public file, and still can't open it."],
+  ["s10_outro", "Unveil. Walrus and Morse hold the work. Arc holds the money. One transaction swaps them."]
+]

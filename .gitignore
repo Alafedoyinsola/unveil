@@ -1,0 +1,11 @@
+node_modules
+artifacts
+cache
+typechain-types
+coverage
+.env
+.morse
+video/raw*
+video/build
+video/scenes.json
+video/Unveil-demo.mp4

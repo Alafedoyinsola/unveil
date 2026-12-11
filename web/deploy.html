@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>Unveil · Deploy to Arc Testnet</title>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif&family=Inter:wght@400;500&family=JetBrains+Mono&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./styles.css" />
+  <script type="importmap">{ "imports": { "ethers": "https://esm.sh/ethers@6.13.4" } }</script>
+</head>
+<body>
+  <main style="max-width:640px">
+    <div class="eyebrow">Deploy</div>
+    <h2 style="margin:12px 0 22px">Unveil → Arc Testnet</h2>
+    <div class="card">
+      <dl class="kv">
+        <dt>Network</dt><dd id="net">—</dd>
+        <dt>Wallet</dt><dd id="acct" class="mono">not connected</dd>
+        <dt>Balance</dt><dd id="bal">—</dd>
+        <dt>Status</dt><dd id="status">Ready</dd>
+        <dt>Contract</dt><dd id="addr" class="mono">—</dd>
+        <dt>Tx</dt><dd id="tx" class="mono">—</dd>
+      </dl>
+      <div class="btn-row" style="margin-top:24px">
+        <button id="connect" class="btn btn-ghost">Connect MetaMask</button>
+        <button id="deploy" class="btn btn-wax" disabled>Deploy contract</button>
+      </div>
+    </div>
+    <p class="notice" style="margin-top:18px">Costs about 0.05 USDC of testnet gas. Your wallet will ask you to confirm.</p>
+  </main>
+  <script type="module">
+    import { BrowserProvider, ContractFactory, formatEther } from "ethers";
+    import { BYTECODE, DEPLOY_ABI } from "./lib/unveil-artifact.js";
+    const ARC = { chainId: "0x4cef52", chainName: "Arc Testnet", rpcUrls: ["https://rpc.testnet.arc.io"],
+      nativeCurrency: { name: "USDC", symbol: "USDC", decimals: 18 }, blockExplorerUrls: ["https://testnet.arcscan.app"] };
+    const $ = (id) => document.getElementById(id);
+    let signer;
+
+    async function connect() {
+      if (!window.ethereum) { $("status").textContent = "No wallet found: install or unlock MetaMask."; return; }
+      // Start from a clean grant so MetaMask's permission covers Arc Testnet:
+      // drop the old connection, select Arc, then connect again.
+      try { await window.ethereum.request({ method: "wallet_revokePermissions", params: [{ eth_accounts: {} }] }); } catch {}
+      try { await window.ethereum.request({ method: "wallet_switchEthereumChain", params: [{ chainId: ARC.chainId }] }); }
+      catch (e) { await window.ethereum.request({ method: "wallet_addEthereumChain", params: [ARC] }); }
+      $("status").textContent = "Approve the connection in MetaMask (Arc Testnet)…";
+      await window.ethereum.request({ method: "eth_requestAccounts" });
+      const p = new BrowserProvider(window.ethereum, undefined, { pollingInterval: 1000 });
+      const net = await p.getNetwork();
+      signer = await p.getSigner();
+      const a = await signer.getAddress();
+      const bal = await p.getBalance(a);
+      $("net").textContent = `${net.chainId === 5042002n ? "Arc Testnet" : "WRONG NETWORK"} (${net.chainId})`;
+      $("acct").textContent = a;
+      $("bal").textContent = `${Number(formatEther(bal)).toFixed(4)} USDC`;
+      $("deploy").disabled = net.chainId !== 5042002n || bal === 0n;
+      $("status").textContent = bal === 0n ? "This wallet has no testnet USDC yet." : "Connected";
+    }
+
+    async function deploy() {
+      $("deploy").disabled = true;
+      try {
+        // MetaMask grants permission per network: make sure this site may use the account on Arc.
+        const accts = await window.ethereum.request({ method: "eth_accounts" });
+        if (!accts.length) {
+          $("status").textContent = "Approve the connection in MetaMask…";
+          await window.ethereum.request({ method: "wallet_requestPermissions", params: [{ eth_accounts: {} }] });
+        }
+        signer = await new BrowserProvider(window.ethereum, undefined, { pollingInterval: 1000 }).getSigner();
+        $("status").textContent = "Confirm the deployment in MetaMask…";
+        const c = await new ContractFactory(DEPLOY_ABI, BYTECODE, signer).deploy();
+        const tx = c.deploymentTransaction();
+        $("tx").textContent = tx.hash;
+        $("status").textContent = "Waiting for Arc to confirm…";
+        const rc = await tx.wait();
+        $("addr").textContent = await c.getAddress();
+        $("status").textContent = `DEPLOYED in block ${rc.blockNumber}`;
+        document.title = "DEPLOYED " + (await c.getAddress());
+      } catch (e) {
+        const inner = e?.error?.message || e?.info?.error?.message || e?.data?.message || "";
+        $("status").textContent = "Failed: " + (e.shortMessage || e.message) + (inner ? " · " + inner : "");
+        console.error("deploy failed", e);
+        $("deploy").disabled = false;
+      }
+    }
+    $("connect").onclick = () => connect().catch((e) => ($("status").textContent = "Failed: " + (e.shortMessage || e.message)));
+    $("deploy").onclick = deploy;
+  </script>
+</body>
+</html>
